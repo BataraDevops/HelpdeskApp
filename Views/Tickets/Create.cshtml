@@ -1,0 +1,16 @@
+@model TicketFormViewModel
+@{
+    ViewData["Title"] = "Buat Tiket";
+}
+<h1>Buat Tiket</h1>
+<form method="post" enctype="multipart/form-data" class="panel form">
+    <partial name="_Fields" model="Model" />
+
+    <label asp-for="Photo">Foto kerusakan <span class="muted">(opsional, JPG/PNG/WEBP, maks. 5 MB)</span></label>
+    <input asp-for="Photo" type="file" accept="image/jpeg,image/png,image/webp" />
+
+    <div class="actions">
+        <button type="submit" class="btn primary">Kirim Tiket</button>
+        <a asp-action="Index">Batal</a>
+    </div>
+</form>

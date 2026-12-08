@@ -1,0 +1,52 @@
+@model List<Ticket>
+
+@if (Model.Count == 0)
+{
+    <p class="empty">Tidak ada tiket.</p>
+}
+else
+{
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Judul</th>
+                    <th>Lokasi</th>
+                    <th>Kategori</th>
+                    <th>Prioritas</th>
+                    <th>Status</th>
+                    <th>Pelapor</th>
+                    <th>Teknisi</th>
+                    <th>Dibuat</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ticket in Model)
+                {
+                    <tr>
+                        <td class="nowrap">@ticket.Code</td>
+                        <td>
+                            <a asp-controller="Tickets" asp-action="Detail" asp-route-id="@ticket.Id">@ticket.Title</a>
+                            @if (ticket.IsOverdue && ticket.Status != TicketStatus.Resolved)
+                            {
+                                <span class="note late">Lewat batas waktu</span>
+                            }
+                            @if (ticket.AwaitingConfirmation)
+                            {
+                                <span class="note">Menunggu konfirmasi pelapor</span>
+                            }
+                        </td>
+                        <td>@(ticket.Location == "" ? "-" : ticket.Location)</td>
+                        <td>@ticket.CategoryName</td>
+                        <td><span class="priority p-@ticket.Priority.ToLower()">@TicketPriority.Label(ticket.Priority)</span></td>
+                        <td><span class="status s-@ticket.Status.ToLower().Replace(" ", "-")">@ticket.Status</span></td>
+                        <td>@ticket.ReporterName<span class="note">@ticket.ReporterDivision</span></td>
+                        <td>@(ticket.TechnicianName ?? "-")</td>
+                        <td class="nowrap">@ticket.CreatedAt.ToWib()</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
