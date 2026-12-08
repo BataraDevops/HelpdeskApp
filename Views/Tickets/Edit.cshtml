@@ -1,0 +1,12 @@
+@model TicketFormViewModel
+@{
+    ViewData["Title"] = "Edit Tiket";
+}
+<h1>Edit Tiket TKT-@Model.Id.ToString("D4")</h1>
+<form method="post" class="panel form" asp-action="Edit" asp-route-id="@Model.Id">
+    <partial name="_Fields" model="Model" />
+    <div class="actions">
+        <button type="submit" class="btn primary">Simpan Perubahan</button>
+        <a asp-action="Detail" asp-route-id="@Model.Id">Batal</a>
+    </div>
+</form>

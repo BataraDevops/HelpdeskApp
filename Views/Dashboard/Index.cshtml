@@ -1,0 +1,61 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var isAdmin = User.IsInRole(RoleNames.Admin);
+    var isEmployee = User.IsInRole(RoleNames.Karyawan);
+}
+<div class="page-head">
+    <h1>Dashboard</h1>
+    @if (isEmployee)
+    {
+        <a class="btn primary" asp-controller="Tickets" asp-action="Create">Buat Tiket</a>
+    }
+</div>
+
+@if (ViewData["AdminPhoneMissing"] is true)
+{
+    <div class="alert error">
+        Nomor WhatsApp admin belum diisi, jadi tombol "Hubungi admin" di halaman login belum aktif.
+        <a asp-controller="Account" asp-action="Profile">Isi di Profil</a>.
+    </div>
+}
+
+<div class="stats">
+    @foreach (var (status, total) in Model.StatusCounts)
+    {
+        <a class="stat" asp-controller="Tickets" asp-action="Index" asp-route-status="@status">
+            <strong>@total</strong>
+            <span>@status</span>
+        </a>
+    }
+    <a class="stat @(Model.Overdue > 0 ? "warn" : "")" asp-controller="Tickets" asp-action="Index" asp-route-flag="overdue">
+        <strong>@Model.Overdue</strong>
+        <span>Lewat batas waktu</span>
+    </a>
+    @if (isAdmin)
+    {
+        <a class="stat @(Model.Unassigned > 0 ? "warn" : "")" asp-controller="Tickets" asp-action="Index" asp-route-flag="unassigned">
+            <strong>@Model.Unassigned</strong>
+            <span>Belum ada teknisi</span>
+        </a>
+    }
+</div>
+
+<h2>@(isAdmin ? "Perlu ditugaskan" : isEmployee ? "Tiket terbaru saya" : "Urutan pekerjaan")</h2>
+<partial name="_TicketTable" model="Model.Tickets" />
+
+@if (isAdmin)
+{
+    <h2>Beban kerja teknisi</h2>
+    <div class="table-scroll narrow">
+        <table>
+            <thead><tr><th>Teknisi</th><th>Tiket aktif</th></tr></thead>
+            <tbody>
+                @foreach (var technician in Model.Technicians)
+                {
+                    <tr><td>@technician.Name</td><td>@technician.ActiveTickets</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
