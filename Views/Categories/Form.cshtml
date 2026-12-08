@@ -1,0 +1,20 @@
+@model CategoryFormViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Tambah Kategori" : "Edit Kategori";
+}
+<h1>@ViewData["Title"]</h1>
+<form method="post" class="panel form" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id.ToString())">
+    <label asp-for="Name">Nama kategori</label>
+    <input asp-for="Name" required maxlength="50" />
+    <span asp-validation-for="Name" class="field-error"></span>
+
+    <label asp-for="Description">Deskripsi <span class="muted">(opsional)</span></label>
+    <input asp-for="Description" maxlength="200" />
+    <span asp-validation-for="Description" class="field-error"></span>
+
+    <div class="actions">
+        <button type="submit" class="btn primary">Simpan</button>
+        <a asp-action="Index">Batal</a>
+    </div>
+</form>

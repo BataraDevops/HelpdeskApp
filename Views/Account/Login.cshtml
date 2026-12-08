@@ -1,0 +1,36 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Masuk";
+}
+<div class="login panel">
+    <div class="login-head">
+        <img src="~/img/logo-unai.png" alt="Logo Helpdesk IT" width="64" height="64" />
+        <h1>Helpdesk IT</h1>
+        <p class="muted">Masuk untuk melaporkan dan menangani masalah IT.</p>
+    </div>
+
+    <form method="post" asp-route-returnUrl="@Context.Request.Query["returnUrl"]">
+        <div asp-validation-summary="ModelOnly" class="alert error"></div>
+
+        <label asp-for="Email">Email</label>
+        <input asp-for="Email" type="email" required autofocus />
+        <span asp-validation-for="Email" class="field-error"></span>
+
+        <label asp-for="Password">Kata sandi</label>
+        <input asp-for="Password" required />
+        <span asp-validation-for="Password" class="field-error"></span>
+
+        <button type="submit" class="btn primary block">Masuk</button>
+    </form>
+    <p class="muted login-foot">
+        Belum punya akun?
+        @if (ViewData["AdminWhatsApp"] is string whatsApp)
+        {
+            <a href="@whatsApp" target="_blank" rel="noopener">Hubungi admin</a>
+        }
+        else
+        {
+            <span>Hubungi admin.</span>
+        }
+    </p>
+</div>

@@ -1,0 +1,11 @@
+@model int
+@{
+    ViewData["Title"] = "Terjadi Kesalahan";
+}
+<h1>@(Model == 404 ? "Halaman tidak ditemukan" : "Permintaan gagal diproses")</h1>
+<p>
+    @(Model == 404
+        ? "Data yang dicari tidak ada atau Anda tidak berhak melihatnya."
+        : $"Kode kesalahan {Model}. Kembali dan coba lagi.")
+</p>
+<p><a asp-controller="Dashboard" asp-action="Index">Kembali ke Dashboard</a></p>
