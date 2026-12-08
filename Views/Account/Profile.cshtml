@@ -1,0 +1,42 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Profil";
+    var isAdmin = Model.Role == RoleNames.Admin;
+}
+<h1>Profil Saya</h1>
+<form method="post" class="panel form">
+    <h2>Data diri</h2>
+
+    <label asp-for="Name">Nama lengkap</label>
+    <input asp-for="Name" required maxlength="100" />
+    <span asp-validation-for="Name" class="field-error"></span>
+
+    <label asp-for="Phone">Nomor telepon / WhatsApp</label>
+    <input asp-for="Phone" type="tel" required maxlength="20" placeholder="081234567890" />
+    <span asp-validation-for="Phone" class="field-error"></span>
+    @if (isAdmin)
+    {
+        <span class="note">Nomor ini dipakai tombol "Hubungi admin" di halaman login.</span>
+    }
+
+    <label asp-for="Division">Divisi / jabatan</label>
+    <input asp-for="Division" maxlength="100" readonly="@(!isAdmin)" />
+    <span asp-validation-for="Division" class="field-error"></span>
+
+    <label for="email">Email</label>
+    <input id="email" value="@Model.Email" readonly />
+
+    <label for="role">Peran</label>
+    <input id="role" value="@Model.Role" readonly />
+    @if (!isAdmin)
+    {
+        <span class="note">Divisi, email, dan peran hanya bisa diubah oleh admin.</span>
+    }
+
+    <div class="actions"><button type="submit" class="btn primary">Simpan Profil</button></div>
+</form>
+
+<section class="panel form">
+    <h2>Keamanan</h2>
+    <a class="btn" asp-action="ChangePassword">Ganti Kata Sandi</a>
+</section>
