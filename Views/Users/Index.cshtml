@@ -1,0 +1,35 @@
+@model List<User>
+@{
+    ViewData["Title"] = "Pengguna";
+}
+<div class="page-head">
+    <h1>Pengguna</h1>
+    <a class="btn primary" asp-action="Create">Tambah Akun</a>
+</div>
+<div class="table-scroll">
+    <table>
+        <thead><tr><th>Nama</th><th>Email</th><th>Telepon</th><th>Divisi / jabatan</th><th>Peran</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>@user.Name</td>
+                    <td>@user.Email</td>
+                    <td class="nowrap">@(user.Phone ?? "-")</td>
+                    <td>@(user.Division ?? "-")</td>
+                    <td>@user.RoleName</td>
+                    <td>@(user.IsActive ? "Aktif" : "Nonaktif")</td>
+                    <td class="row-actions">
+                        @if (user.RoleId != RoleNames.AdminId)
+                        {
+                            <a asp-action="Edit" asp-route-id="@user.Id">Edit</a>
+                            <form method="post" asp-action="Delete" asp-route-id="@user.Id" data-confirm="Hapus akun @user.Name?">
+                                <button type="submit" class="link danger">Hapus</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
