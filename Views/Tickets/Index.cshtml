@@ -1,0 +1,50 @@
+@model TicketListViewModel
+@{
+    ViewData["Title"] = "Daftar Tiket";
+    var filter = Model.Filter;
+}
+<div class="page-head">
+    <h1>@(User.IsInRole(RoleNames.Admin) ? "Semua Tiket" : User.IsInRole(RoleNames.Teknisi) ? "Tugas Saya" : "Tiket Saya")</h1>
+    @if (User.IsInRole(RoleNames.Karyawan))
+    {
+        <a class="btn primary" asp-action="Create">Buat Tiket</a>
+    }
+</div>
+
+<form method="get" class="filters" asp-action="Index">
+    <input type="search" name="q" value="@filter.Q" placeholder="Cari judul, lokasi, pelapor, atau TKT-0001" aria-label="Cari tiket" />
+    <select name="status" aria-label="Status">
+        <option value="">Semua status</option>
+        @foreach (var status in TicketStatus.All)
+        {
+            <option value="@status" selected="@(filter.Status == status)">@status</option>
+        }
+    </select>
+    <select name="categoryId" aria-label="Kategori">
+        <option value="">Semua kategori</option>
+        @foreach (var category in Model.Categories)
+        {
+            <option value="@category.Id" selected="@(filter.CategoryId == category.Id)">@category.Name</option>
+        }
+    </select>
+    <select name="priority" aria-label="Prioritas">
+        <option value="">Semua prioritas</option>
+        @foreach (var priority in TicketPriority.All)
+        {
+            <option value="@priority" selected="@(filter.Priority == priority)">@TicketPriority.Label(priority)</option>
+        }
+    </select>
+    <select name="flag" aria-label="Kondisi">
+        <option value="">Semua kondisi</option>
+        <option value="overdue" selected="@(filter.Flag == "overdue")">Lewat batas waktu</option>
+        <option value="unconfirmed" selected="@(filter.Flag == "unconfirmed")">Menunggu konfirmasi</option>
+        @if (User.IsInRole(RoleNames.Admin))
+        {
+            <option value="unassigned" selected="@(filter.Flag == "unassigned")">Belum ada teknisi</option>
+        }
+    </select>
+    <button type="submit" class="btn">Terapkan</button>
+    <a asp-action="Index">Reset</a>
+</form>
+
+<partial name="_TicketTable" model="Model.Tickets" />

@@ -1,0 +1,30 @@
+@model TicketFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert error"></div>
+
+<label asp-for="Title">Judul masalah</label>
+<input asp-for="Title" required maxlength="150" placeholder="Contoh: Printer lantai 2 tidak bisa mencetak" />
+<span asp-validation-for="Title" class="field-error"></span>
+
+<label asp-for="Description">Penjelasan masalah</label>
+<textarea asp-for="Description" rows="6" required maxlength="4000" placeholder="Sejak kapan, di mana, dan apa yang sudah dicoba"></textarea>
+<span asp-validation-for="Description" class="field-error"></span>
+
+<label asp-for="Location">Lokasi</label>
+<input asp-for="Location" required maxlength="150" placeholder="Contoh: Gedung A lantai 2, ruang Keuangan" />
+<span asp-validation-for="Location" class="field-error"></span>
+
+<label asp-for="CategoryId">Kategori</label>
+<select asp-for="CategoryId" required asp-items="@(new SelectList(Model.Categories, "Id", "Name"))">
+    <option value="">Pilih kategori</option>
+</select>
+<span asp-validation-for="CategoryId" class="field-error"></span>
+
+<label asp-for="Priority">Prioritas</label>
+<select asp-for="Priority">
+    @foreach (var priority in TicketPriority.All)
+    {
+        <option value="@priority">@TicketPriority.Label(priority) (target @(TicketPriority.TargetHours(priority) / 24) hari)</option>
+    }
+</select>
+<span asp-validation-for="Priority" class="field-error"></span>

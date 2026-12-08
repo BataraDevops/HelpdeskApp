@@ -1,0 +1,167 @@
+@model TicketDetailViewModel
+@{
+    var ticket = Model.Ticket;
+    ViewData["Title"] = ticket.Code;
+    var resolved = ticket.Status == TicketStatus.Resolved;
+}
+<p><a asp-action="Index">&larr; Kembali ke daftar</a></p>
+<div class="page-head">
+    <h1>@ticket.Code &middot; @ticket.Title</h1>
+    <span class="status s-@ticket.Status.ToLower().Replace(" ", "-")">@ticket.Status</span>
+</div>
+
+<div class="columns">
+    <div>
+        <section class="panel">
+            <h2>Masalah</h2>
+            <p class="pre">@ticket.Description</p>
+            @if (ticket.ProblemPhoto is not null)
+            {
+                <a asp-action="Photo" asp-route-id="@ticket.Id" asp-route-type="problem" target="_blank">
+                    <img class="photo" src="@Url.Action("Photo", new { id = ticket.Id, type = "problem" })" alt="Foto kerusakan" />
+                </a>
+            }
+        </section>
+
+        @if (ticket.ResolutionPhoto is not null)
+        {
+            <section class="panel">
+                <h2>@(resolved ? "Bukti penyelesaian" : "Bukti sebelumnya (ditolak pelapor)")</h2>
+                <p class="pre">@ticket.ResolutionNote</p>
+                <a href="@Url.Action("Photo", new { id = ticket.Id, type = "resolution" })" target="_blank">
+                    <img class="photo" src="@Url.Action("Photo", new { id = ticket.Id, type = "resolution" })&v=@ticket.ResolutionPhoto" alt="Foto bukti penyelesaian" />
+                </a>
+            </section>
+        }
+
+        @* ---- Aksi teknisi ---- *@
+        @if (User.IsInRole(RoleNames.Teknisi) && ticket.Status == TicketStatus.Open)
+        {
+            <section class="panel">
+                <h2>Tindakan</h2>
+                <form method="post" asp-action="Start" asp-route-id="@ticket.Id">
+                    <button type="submit" class="btn primary">Mulai Kerjakan</button>
+                </form>
+            </section>
+        }
+        @if (User.IsInRole(RoleNames.Teknisi) && ticket.Status == TicketStatus.InProgress)
+        {
+            <section class="panel">
+                <h2>Selesaikan tiket</h2>
+                <form method="post" enctype="multipart/form-data" asp-action="Resolve" asp-route-id="@ticket.Id" class="form">
+                    <label for="note">Tindakan perbaikan</label>
+                    <textarea id="note" name="note" rows="3" required maxlength="900"></textarea>
+                    <label for="photo">Foto bukti (wajib)</label>
+                    <input id="photo" name="photo" type="file" required accept="image/jpeg,image/png,image/webp" />
+                    <div class="actions"><button type="submit" class="btn primary">Tandai Resolved</button></div>
+                </form>
+            </section>
+        }
+
+        @* ---- Verifikasi pelapor ---- *@
+        @if (User.IsInRole(RoleNames.Karyawan) && ticket.AwaitingConfirmation)
+        {
+            <section class="panel highlight">
+                <h2>Apakah masalahnya sudah beres?</h2>
+                <form method="post" asp-action="Confirm" asp-route-id="@ticket.Id">
+                    <button type="submit" class="btn primary">Ya, sudah beres</button>
+                </form>
+                <form method="post" asp-action="Reopen" asp-route-id="@ticket.Id" class="form reopen">
+                    <label for="reason">Masih bermasalah? Jelaskan</label>
+                    <textarea id="reason" name="reason" rows="2" required maxlength="900"></textarea>
+                    <div class="actions"><button type="submit" class="btn">Buka Kembali</button></div>
+                </form>
+            </section>
+        }
+
+        <section class="panel">
+            <h2>Riwayat dan komentar</h2>
+            <ul class="history">
+                @foreach (var item in Model.History)
+                {
+                    <li class="@(item.IsComment ? "comment" : "")">
+                        <div class="muted small">@item.UserName &middot; @item.CreatedAt.ToWib()</div>
+                        <div class="pre">@item.Message</div>
+                    </li>
+                }
+            </ul>
+            <form method="post" asp-action="Comment" asp-route-id="@ticket.Id" class="form">
+                <label for="message">Tambah komentar</label>
+                <textarea id="message" name="message" rows="2" required maxlength="1000"></textarea>
+                <div class="actions"><button type="submit" class="btn">Kirim</button></div>
+            </form>
+        </section>
+    </div>
+
+    <aside>
+        <section class="panel">
+            <dl>
+                <dt>Pelapor</dt><dd>@ticket.ReporterName</dd>
+                <dt>Nomor telepon</dt>
+                <dd>
+                    @if (PhoneNumber.WhatsAppLink(ticket.ReporterPhone) is { } reporterChat)
+                    {
+                        <a href="@reporterChat" target="_blank" rel="noopener" title="Chat WhatsApp">@ticket.ReporterPhone</a>
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </dd>
+                <dt>Divisi / jabatan</dt><dd>@(ticket.ReporterDivision ?? "-")</dd>
+                <dt>Lokasi</dt><dd>@(ticket.Location == "" ? "-" : ticket.Location)</dd>
+                <dt>Teknisi</dt><dd>@(ticket.TechnicianName ?? "Belum ditugaskan")</dd>
+                <dt>Kategori</dt><dd>@ticket.CategoryName</dd>
+                <dt>Prioritas</dt><dd><span class="priority p-@ticket.Priority.ToLower()">@TicketPriority.Label(ticket.Priority)</span></dd>
+                <dt>Dibuat</dt><dd>@ticket.CreatedAt.ToWib()</dd>
+                <dt>Batas waktu</dt>
+                <dd>
+                    @ticket.DueAt.ToWib()
+                    @if (ticket.IsOverdue)
+                    {
+                        <span class="note late">Terlambat</span>
+                    }
+                </dd>
+                @if (ticket.ResolvedAt is not null)
+                {
+                    <dt>Diselesaikan</dt><dd>@ticket.ResolvedAt.Value.ToWib()</dd>
+                    <dt>Konfirmasi</dt><dd>@(ticket.ConfirmedAt?.ToWib() ?? "Menunggu pelapor")</dd>
+                }
+            </dl>
+        </section>
+
+        @if (User.IsInRole(RoleNames.Admin))
+        {
+            <section class="panel">
+                <h2>Kelola tiket</h2>
+                @if (!resolved)
+                {
+                    @if (Model.Technicians.Count == 0)
+                    {
+                        <p class="muted">Belum ada akun teknisi aktif.</p>
+                    }
+                    else
+                    {
+                        <form method="post" asp-action="Assign" asp-route-id="@ticket.Id" class="form">
+                            <label for="technicianId">Tetapkan teknisi</label>
+                            <select id="technicianId" name="technicianId" required>
+                                <option value="">Pilih teknisi</option>
+                                @foreach (var technician in Model.Technicians)
+                                {
+                                    <option value="@technician.Id" selected="@(technician.Id == ticket.TechnicianId)">@technician.Name (@technician.ActiveTickets aktif)</option>
+                                }
+                            </select>
+                            <div class="actions"><button type="submit" class="btn primary">Tugaskan</button></div>
+                        </form>
+                    }
+                }
+                <div class="actions">
+                    <a class="btn" asp-action="Edit" asp-route-id="@ticket.Id">Edit</a>
+                    <form method="post" asp-action="Delete" asp-route-id="@ticket.Id" data-confirm="Hapus tiket @ticket.Code? Data tidak bisa dikembalikan.">
+                        <button type="submit" class="btn danger">Hapus</button>
+                    </form>
+                </div>
+            </section>
+        }
+    </aside>
+</div>
