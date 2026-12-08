@@ -1,0 +1,48 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => controller == name ? "active" : "";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Helpdesk IT</title>
+    <link rel="icon" href="~/img/logo-unai.png" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @if (signedIn)
+    {
+        <header class="topbar">
+            <div class="wrap">
+                <a class="brand" asp-controller="Dashboard" asp-action="Index"><img src="~/img/logo-unai.png" alt="" width="26" height="26" />Helpdesk IT</a>
+                <nav>
+                    <a class="@Active("Dashboard")" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                    <a class="@Active("Tickets")" asp-controller="Tickets" asp-action="Index">
+                        @(User.IsInRole(RoleNames.Admin) ? "Semua Tiket" : User.IsInRole(RoleNames.Teknisi) ? "Tugas Saya" : "Tiket Saya")
+                    </a>
+                    @if (User.IsInRole(RoleNames.Admin))
+                    {
+                        <a class="@Active("Users")" asp-controller="Users" asp-action="Index">Pengguna</a>
+                        <a class="@Active("Categories")" asp-controller="Categories" asp-action="Index">Kategori</a>
+                    }
+                </nav>
+                <div class="account">
+                    <span>@User.Identity!.Name (@User.Role())</span>
+                    <a asp-controller="Account" asp-action="Profile">Profil</a>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="link">Keluar</button>
+                    </form>
+                </div>
+            </div>
+        </header>
+    }
+    <main class="wrap">
+        <partial name="_Alerts" />
+        @RenderBody()
+    </main>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>
