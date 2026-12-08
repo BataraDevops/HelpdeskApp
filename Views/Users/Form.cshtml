@@ -1,0 +1,50 @@
+@model UserFormViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Tambah Akun" : "Edit Akun";
+}
+<h1>@ViewData["Title"]</h1>
+<form method="post" class="panel form" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id.ToString())">
+    <label asp-for="Name">Nama</label>
+    <input asp-for="Name" required maxlength="100" />
+    <span asp-validation-for="Name" class="field-error"></span>
+
+    <label asp-for="Email">Email</label>
+    <input asp-for="Email" type="email" required maxlength="150" />
+    <span asp-validation-for="Email" class="field-error"></span>
+
+    <label asp-for="Phone">Nomor telepon / WhatsApp</label>
+    <input asp-for="Phone" type="tel" required maxlength="20" placeholder="081234567890" />
+    <span asp-validation-for="Phone" class="field-error"></span>
+
+    <label asp-for="Division">Divisi / jabatan</label>
+    <input asp-for="Division" required maxlength="100" placeholder="Contoh: Keuangan, Dekan FEKON" />
+    <span asp-validation-for="Division" class="field-error"></span>
+
+    <label asp-for="Password">@(isNew ? "Kata sandi awal" : "Reset kata sandi (kosongkan jika tidak diganti)")</label>
+    <input asp-for="Password" type="password" minlength="8" required="@isNew" autocomplete="new-password" />
+    <span asp-validation-for="Password" class="field-error"></span>
+
+    <label asp-for="RoleId">Peran</label>
+    <select asp-for="RoleId" required>
+        <option value="">Pilih peran</option>
+        <option value="@RoleNames.KaryawanId">Karyawan</option>
+        <option value="@RoleNames.TeknisiId">Teknisi</option>
+    </select>
+    <span asp-validation-for="RoleId" class="field-error"></span>
+
+    @if (isNew)
+    {
+        <input type="hidden" name="IsActive" value="true" />
+    }
+    else
+    {
+        <label class="check"><input asp-for="IsActive" /> Akun aktif</label>
+        <span asp-validation-for="IsActive" class="field-error"></span>
+    }
+
+    <div class="actions">
+        <button type="submit" class="btn primary">Simpan</button>
+        <a asp-action="Index">Batal</a>
+    </div>
+</form>
